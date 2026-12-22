@@ -149,8 +149,15 @@ describe("Tabel obat untuk Staf", () => {
     const ubah = await kasir.supabase
       .from("obat")
       .update({ harga_jual: 1, stok: 999 })
-      .eq("slug", "uji-stok-21");
-    expect(ubah.error?.code).toBe("42501");
+      .eq("slug", "uji-stok-21")
+      .select("id");
+    // Sejak #9, kolom obat punya izin UBAH untuk akun login (supaya Admin bisa
+    // mengelola obat), dan aturan RLS yang menyaring siapa yang boleh. Bagi
+    // Kasir, RLS tidak menemukan satu baris pun yang boleh diubah, jadi
+    // hasilnya kosong tanpa pesan galat. Yang penting: tidak ada yang berubah
+    // (dicek di bawah).
+    expect(ubah.error === null || ubah.error.code === "42501").toBe(true);
+    expect(ubah.data ?? []).toEqual([]);
 
     const tambah = await kasir.supabase.from("obat").insert({
       nama: "Obat Selundupan Kasir",
