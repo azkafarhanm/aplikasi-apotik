@@ -54,7 +54,7 @@ Project mata kuliah Rekayasa Perangkat Lunak (TI25B). Pengembangnya sedang belaj
    8. ~~#13 Pembatalan~~ (selesai)
    9. #9 Kelola obat (kode selesai 22 Des 2026, PR menunggu merge; migrasi `…_kelola_obat.sql` perlu dipasang)
    10. ~~#11 Ringkasan~~ (selesai)
-   11. #12 Laporan
+   11. #12 Laporan (kode selesai 22 Des 2026, PR menunggu merge; migrasi `…_laporan.sql` perlu dipasang)
    12. ~~#4 Cari, laci Keluhan, "Tanpa resep"~~ (selesai)
    13. ~~#5 Detail obat dan WhatsApp~~ (selesai)
    14. #14 Uji manual dan rilis
