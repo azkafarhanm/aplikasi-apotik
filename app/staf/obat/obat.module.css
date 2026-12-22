@@ -1,0 +1,407 @@
+/* Halaman Obat (Admin; tiket #9). Palet dan gaya sama dengan Penjualan hari
+   ini: buku catatan di atas kertas etiket, angka monospace rata kanan
+   (ADR 0004). Peringatan memakai cokelat tua --hampir-habis, bukan merah,
+   karena merah khusus tanda Obat keras. */
+
+.kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pengantar {
+  margin: -0.5rem 0 1.25rem;
+  max-width: 48rem;
+  color: var(--tinta-lembut);
+}
+
+.berhasil {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.85rem;
+  border: 1.5px solid var(--hijau-apotek);
+  border-left: 8px solid var(--hijau-apotek);
+  border-radius: 3px;
+  background: var(--etiket);
+  font-weight: 600;
+}
+
+.gagal {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--tinta);
+  border-left: 8px solid var(--habis);
+  border-radius: 3px;
+  background: var(--etiket-habis);
+  font-weight: 600;
+}
+
+.tersembunyi {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Daftar obat
+   --------------------------------------------------------------------------- */
+
+.saringan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+}
+
+.tabSaring {
+  display: flex;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pilihSaring {
+  padding: 0.45rem 0.85rem;
+  background: var(--etiket);
+  color: var(--tinta-lembut);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pilihSaring + .pilihSaring {
+  border-left: 1.5px solid var(--tinta);
+}
+
+.pilihSaring[aria-current="true"] {
+  background: var(--hijau-apotek);
+  color: var(--etiket);
+}
+
+.kotakCari {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+}
+
+.jumlah {
+  margin: 0 0 0.75rem;
+  color: var(--tinta-lembut);
+}
+
+.jumlah strong {
+  color: var(--tinta);
+  font-family: var(--huruf-angka);
+}
+
+.kosong {
+  padding: 1.25rem;
+  border: 1.5px dashed var(--garis);
+  border-radius: 3px;
+  background: var(--etiket);
+  color: var(--tinta-lembut);
+}
+
+.kosong p {
+  margin: 0;
+}
+
+.bungkusTabel {
+  overflow-x: auto;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: var(--etiket);
+}
+
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabel th,
+.tabel td {
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabel th {
+  border-bottom: 1.5px solid var(--tinta);
+  font-family: var(--huruf-judul);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabel tbody tr + tr td {
+  border-top: 1px dashed var(--garis);
+}
+
+.kanan {
+  text-align: right !important;
+}
+
+.angka {
+  font-family: var(--huruf-angka);
+  white-space: nowrap;
+}
+
+.namaObat {
+  font-weight: 700;
+}
+
+.satuan {
+  display: block;
+  color: var(--tinta-lembut);
+  font-size: 0.85rem;
+}
+
+.labelArsip {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid var(--habis);
+  border-radius: 2px;
+  color: var(--habis);
+  font-family: var(--huruf-judul);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.diarsipkan td {
+  background: var(--etiket-habis);
+  color: var(--habis);
+}
+
+.status {
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tersedia {
+  color: var(--hijau-apotek);
+}
+
+.hampir_habis {
+  color: var(--hampir-habis);
+}
+
+.habis {
+  color: var(--habis);
+}
+
+.tandaHet {
+  display: block;
+  color: var(--hampir-habis);
+  font-family: var(--huruf-isi), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.lewat {
+  color: var(--hampir-habis);
+  font-weight: 600;
+}
+
+.ubah {
+  font-weight: 700;
+  color: var(--hijau-apotek);
+}
+
+/* ---------------------------------------------------------------------------
+   Formulir obat
+   --------------------------------------------------------------------------- */
+
+.form {
+  max-width: 48rem;
+}
+
+.kelompok {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.9rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem 1.2rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: var(--etiket);
+}
+
+.kelompok legend {
+  padding: 0 0.4rem;
+  font-family: var(--huruf-judul);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.kolom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.kolomLebar {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-weight: 700;
+}
+
+.kolom input,
+.kolom select,
+.kolom textarea {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--tinta);
+  font: inherit;
+}
+
+.kolom textarea {
+  resize: vertical;
+}
+
+.kolom input.angka {
+  font-family: var(--huruf-angka);
+}
+
+.kolomSalah input,
+.kolomSalah select,
+.kolomSalah textarea {
+  border-color: var(--hampir-habis);
+  border-width: 2px;
+}
+
+.pesanKolom {
+  color: var(--hampir-habis);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.keterangan {
+  margin: 0;
+  color: var(--tinta-lembut);
+  font-size: 0.88rem;
+}
+
+/* Peringatan HET (F-13): kuning seperti stiker peringatan, tidak menghalangi. */
+.peringatan {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid var(--hampir-habis);
+  border-left: 8px solid #e0a100;
+  border-radius: 3px;
+  background: #fff4cc;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tombolUtama,
+.tombolKedua,
+.tombolGelap {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 3px;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tombolUtama {
+  border: 1.5px solid var(--hijau-apotek);
+  background: var(--hijau-apotek);
+  color: var(--etiket);
+}
+
+.tombolKedua {
+  border: 1.5px solid var(--hijau-apotek);
+  background: var(--etiket);
+  color: var(--hijau-apotek);
+}
+
+/* Arsipkan memakai tinta gelap, bukan merah (merah = Obat keras, ADR 0004). */
+.tombolGelap {
+  border: 1.5px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--etiket);
+}
+
+.tombolUtama:disabled,
+.tombolKedua:disabled,
+.tombolGelap:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---------------------------------------------------------------------------
+   Arsipkan / Kembalikan
+   --------------------------------------------------------------------------- */
+
+.zonaArsip {
+  max-width: 48rem;
+  margin-top: 2rem;
+  padding: 1rem 1.1rem;
+  border: 1.5px dashed var(--tinta);
+  border-radius: 3px;
+}
+
+.zonaArsip .keterangan {
+  margin-bottom: 0.75rem;
+}
+
+.judulKecil {
+  margin: 0 0 0.35rem;
+  font-family: var(--huruf-judul);
+  font-size: 1.15rem;
+}
+
+.jendela {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: var(--etiket);
+  color: var(--tinta);
+}
+
+.jendela::backdrop {
+  background: rgb(28 33 30 / 0.45);
+}
+
+.jendela .keterangan {
+  margin-bottom: 1rem;
+}
+
+.jendelaJudul {
+  margin: 0 0 0.75rem;
+  font-family: var(--huruf-judul);
+  font-size: 1.3rem;
+}

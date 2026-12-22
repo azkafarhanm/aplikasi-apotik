@@ -338,7 +338,7 @@ Ditambahkan 4 November 2026 (tiket #11, migrasi `…_ringkasan.sql`, `app/staf/r
 | Pendapatan | Hanya Penjualan berstatus `selesai` hari ini (WIB) | Penjualan Dibatalkan bukan uang yang masuk (aturan bisnis 7, #13); layar menulis "Penjualan yang Dibatalkan tidak ikut dihitung" supaya angkanya tidak disangka salah | Menjumlahkan semua Penjualan (angka tidak sesuai laci) |
 | Obat diarsipkan | Tidak ikut di ketiga daftar | Obat itu sudah tidak dijual, jadi tidak perlu dipesan ulang maupun ditarik dari rak | Ikut ditampilkan (daftar penuh hal yang tidak bisa ditindaklanjuti) |
 | Baris yang ditandai | Warna peringatan untuk stok 0, kedaluwarsa ≤ 30 hari, dan semua yang Sudah kedaluwarsa. Memakai cokelat tua (`--hampir-habis`), bukan merah | Mata Admin langsung tertuju ke yang mendesak; merah khusus tanda Obat keras (ADR 0004) | Merah (bentrok dengan arti tanda golongan); tanpa penandaan (semua baris terlihat sama penting) |
-| Tautan ke halaman ubah obat | **Belum ada di #11.** Setiap baris menampilkan nama, stok, satuan, dan tanggal kedaluwarsa, tanpa tautan | Halaman `/staf/obat/[id]` baru dibuat di #9, jadi tautannya sekarang akan berakhir di halaman yang tidak ada. `id` obat sudah ikut dikembalikan fungsi, jadi tautannya tinggal dipasang | Menautkan sekarang (tautan rusak saat demo); menunda seluruh tiket sampai #9 selesai |
+| Tautan ke halaman ubah obat | **Belum ada di #11** (dipasang di #9, lihat 4.10). Setiap baris menampilkan nama, stok, satuan, dan tanggal kedaluwarsa, tanpa tautan | Halaman `/staf/obat/[id]` baru dibuat di #9, jadi tautannya sekarang akan berakhir di halaman yang tidak ada. `id` obat sudah ikut dikembalikan fungsi, jadi tautannya tinggal dipasang | Menautkan sekarang (tautan rusak saat demo); menunda seluruh tiket sampai #9 selesai |
 | Pemisahan tampilan | `PapanRingkasan.tsx` hanya menampilkan data; pengambilan data tetap di `page.tsx` | Tata letaknya bisa dicoba di browser tanpa login, dan pola ini sama dengan `TabelPenjualan` (#10) | Semua di `page.tsx` (tidak bisa dilihat tanpa akun Admin) |
 
 ### 4.5 Aturan hak akses (RLS)
@@ -353,6 +353,7 @@ Ditambahkan 4 November 2026 (tiket #11, migrasi `…_ringkasan.sql`, `app/staf/r
 | Tabel `obat` | Baca | ❌ | ✅ (yang tidak diarsipkan) | ✅ (semua) |
 | | Tambah / ubah | ❌ | ❌ (stok berkurang 🔧 lewat Penjualan) | ✅ |
 | | Hapus | ❌ | ❌ | ❌ (pakai Arsipkan) |
+| Tampilan `obat_kelola` (#9) | Baca | ❌ | ✅ (yang tidak diarsipkan) | ✅ (semua) |
 | Tabel `profil_staf` | Baca | ❌ | ✅ (miliknya, juga bila nonaktif) | ✅ (semua) |
 | | Tambah / ubah / hapus | ❌ | ❌ | ❌ (lewat dasbor Supabase sampai milestone 2) |
 | Tabel `penjualan` | Baca | ❌ | ✅ (miliknya, hari ini) | ✅ (semua) |
@@ -493,6 +494,22 @@ Ditambahkan 21 Oktober 2026 (tiket #13, [penjelasan](penjelasan/06-pembatalan.md
 - Saat harga jual diisi lebih tinggi dari harga acuan, muncul peringatan kuning "Harga jual melebihi HET (Rp…)" tetapi tetap bisa disimpan (F-13).
 - Menambah stok dilakukan dengan mengubah kolom stok. Pencatatan stok masuk dari supplier ada di milestone 2.
 - Tombol Arsipkan dan Kembalikan selalu meminta konfirmasi.
+
+Ditambahkan 22 Desember 2026 (tiket #9, migrasi `…_kelola_obat.sql`, `app/staf/obat/`, [penjelasan](penjelasan/10-kelola-obat.md)):
+
+| Hal | Keputusan | Alasan | Ditolak |
+|---|---|---|---|
+| Cara menyimpan | Langsung ke tabel `obat` (tambah/ubah) lewat supabase-js, dijaga RLS "hanya Admin aktif" | SPEC 4.5 memang memberi Admin izin langsung (✅), dan aturan isian sudah dijaga aturan kolom tabel sejak migrasi pertama | Fungsi database `simpan_obat` (menambah satu pintu lagi yang isinya sama dengan aturan kolom) |
+| Izin per kolom | Izin TAMBAH hanya untuk kolom yang diisi Admin; izin UBAH ditambah `diarsipkan`. `id`, `slug`, `dibuat_pada`, `diubah_pada` tidak bisa dikirim aplikasi | Slug tidak boleh berubah (SPEC 4.2) dan waktu harus jujur; walau pemicu sudah mengurusnya, izin kolom menutup pintunya dari awal | Izin seluruh tabel (Admin bisa mengirim slug lewat DevTools, walau pemicu menimpanya) |
+| Hapus | Tetap **tidak ada izin hapus** untuk siapa pun | Aturan bisnis 7: riwayat Penjualan merujuk obat | Tombol Hapus untuk Admin |
+| Daftar obat | Tampilan `obat_kelola` (`security_invoker`), berisi semua kolom + `status_stok` dan `sudah_kedaluwarsa` dari fungsi yang sama dengan Katalog dan layar Jual | Status stok tetap dihitung di satu tempat (SPEC 4.3); RLS tabel `obat` tetap berlaku (Kasir tidak melihat yang diarsipkan, Staf nonaktif tidak melihat apa pun) | Menghitung Status stok di TypeScript (aturan di dua tempat) |
+| Saringan dan cari | Ditulis di alamat: `?saring=aktif\|diarsipkan\|semua&cari=…`; bawaan Aktif | Bisa dibuka ulang, dibagikan, dan tombol Kembali bekerja | Saringan hanya di memori browser (hilang saat muat ulang) |
+| Pemeriksaan isian | Diperiksa dua kali: di Server Action (`lib/obat.ts`, pesan per kolom) dan di database (aturan kolom) | Pesan yang jelas di layar, tetapi penjaga sebenarnya tetap database (ADR 0003) | Hanya di database (pesan teknis seperti `obat_harga_jual_check` tidak bisa dibaca orang awam) |
+| Penulisan harga | "4.500", "4500", "Rp4.500" diterima; koma ditolak | Orang Indonesia biasa menulis titik ribuan; rupiah tidak punya sen (SPEC 4.3) | Hanya angka polos (Admin bingung kenapa "4.500" ditolak) |
+| Batas akal sehat | Harga ≤ Rp10.000.000, stok ≤ 100.000, nama ≤ 100 huruf | Menangkap salah ketik kelebihan angka nol sebelum masuk Katalog | Tanpa batas |
+| Peringatan HET | Muncul sambil mengetik di formulir; di daftar, harga jual di atas HET diberi tanda "Melebihi HET" | F-13: diperingatkan, tidak dihalangi | Menolak penyimpanan (Admin bisa punya alasan sah, misalnya harga beli naik) |
+| Konfirmasi | Jendela `<dialog>` seperti Pembatalan, fokus awal di tombol **Jangan** | NF-03 dan user story 64; Enter tidak langsung mengarsipkan | `confirm()` bawaan browser |
+| Tautan dari Ringkasan | Nama obat di ketiga panel Ringkasan kini membuka `/staf/obat/[id]` | Disiapkan di #11 (lihat 4.4); Admin bisa langsung menambah stok obat yang hampir habis | — |
 
 ### 4.11 Data awal
 
