@@ -341,6 +341,20 @@ Ditambahkan 4 November 2026 (tiket #11, migrasi `…_ringkasan.sql`, `app/staf/r
 | Tautan ke halaman ubah obat | **Belum ada di #11.** Setiap baris menampilkan nama, stok, satuan, dan tanggal kedaluwarsa, tanpa tautan | Halaman `/staf/obat/[id]` baru dibuat di #9, jadi tautannya sekarang akan berakhir di halaman yang tidak ada. `id` obat sudah ikut dikembalikan fungsi, jadi tautannya tinggal dipasang | Menautkan sekarang (tautan rusak saat demo); menunda seluruh tiket sampai #9 selesai |
 | Pemisahan tampilan | `PapanRingkasan.tsx` hanya menampilkan data; pengambilan data tetap di `page.tsx` | Tata letaknya bisa dicoba di browser tanpa login, dan pola ini sama dengan `TabelPenjualan` (#10) | Semua di `page.tsx` (tidak bisa dilihat tanpa akun Admin) |
 
+Ditambahkan 22 Desember 2026 (tiket #12, migrasi `…_laporan.sql`, `app/staf/laporan/`, [penjelasan](penjelasan/11-laporan.md)):
+
+| Hal | Keputusan | Alasan | Ditolak |
+|---|---|---|---|
+| Satu panggilan | `laporan_pendapatan(dari, sampai)` mengembalikan satu JSON: `dari`, `sampai`, `pendapatan`, `jumlah_penjualan`, `per_hari`, `per_obat` | Sama dengan `ringkasan()`: satu perjalanan ke database, aturan tanggal di satu tempat | Tiga kueri dari halaman |
+| Arti tanggal | `dari` dan `sampai` adalah tanggal WIB, keduanya ikut dihitung; batasnya 00.00 WIB `dari` sampai sebelum 00.00 WIB hari sesudah `sampai` | Penjualan 00.30 WIB (17.30 UTC hari sebelumnya) harus masuk hari itu (SPEC 4.3) | Batas UTC (Penjualan dini hari pindah ke hari sebelumnya) |
+| Yang dihitung | Hanya Penjualan berstatus `selesai`, di total, per hari, dan per obat | F-14, aturan bisnis 7: Penjualan Dibatalkan bukan uang yang masuk | Menjumlahkan semua lalu dikurangi (dua angka yang bisa tidak cocok) |
+| Pendapatan per obat | Jumlah `item_penjualan.subtotal`, yaitu harga saat terjual | NF-06: perubahan harga di #9 tidak mengubah Laporan lama | Harga jual sekarang × jumlah (Laporan lama berubah diam-diam) |
+| Nama obat diarsipkan | Tetap tertulis (fungsi membaca tabel `obat` dengan hak pemiliknya) | Obat yang pernah laku lalu diarsipkan tetap bagian dari pendapatan periode itu | Baris tanpa nama |
+| Rincian per hari | Hanya hari yang ada Penjualannya, urut tanggal; layar menulis "Hari tanpa Penjualan tidak ditampilkan" | Tabel setahun tidak penuh baris nol | Semua hari dalam periode (366 baris untuk setahun) |
+| Penolakan | Bukan Admin aktif → "Hanya Admin yang bisa melihat Laporan."; tanggal kosong → "Pilih tanggal awal dan tanggal akhir Laporan."; `dari` > `sampai` → "Tanggal awal tidak boleh setelah tanggal akhir."; lebih dari 366 hari → "Periode Laporan paling panjang 366 hari." | Pesan langsung tampil di halaman (kode `P0001`, sama dengan fungsi lain); batas 366 hari mencegah satu permintaan menghitung bertahun-tahun data | Tanpa batas periode |
+| Pilihan periode di halaman | Hari ini / Bulan ini (tanggal 1 sampai hari ini) / Rentang tanggal, ditulis di alamat (`?periode=…&dari=…&sampai=…`). "Hari ini" dihitung di server dengan zona Asia/Jakarta | Laporan bisa dibuka ulang dan dicetak lagi; tidak bergantung jam komputer Admin. Penjualan mana masuk tanggal berapa tetap diputuskan database | Pilihan di memori browser (hilang saat muat ulang) |
+| Cetak | Tombol **Cetak Laporan** memanggil jendela cetak browser; halaman cetak bernama `laporan` (`@page laporan { size: A4 portrait }`), menu, formulir, dan tombol tidak ikut tercetak; judul periode dan waktu dibuat ikut tercetak | SPEC 4.9; nama halaman cetak memisahkannya dari kertas 58 mm Struk | `@page` tanpa nama (bisa bentrok dengan Struk) |
+
 ### 4.5 Aturan hak akses (RLS)
 
 > **RLS** = aturan di dalam database tentang siapa boleh membaca atau mengubah baris yang mana. *Analogi:* loker dengan kunci masing-masing (lihat ADR 0003).
@@ -605,10 +619,13 @@ Semua aturan yang wajib benar tinggal di database, jadi **database adalah satu-s
 - Pendapatan bertambah sebesar Penjualan yang baru dicatat, lalu berkurang lagi setelah Penjualan itu dibatalkan (diuji lewat **selisih**, karena file tes lain ikut mencatat Penjualan hari ini).
 - Kasir, Staf nonaktif, dan Pengunjung ditolak.
 
-**Laporan (F-11)**
-- Total di laporan sama dengan penjumlahan manual data uji (ukuran M-04 di PRD).
-- Penjualan pukul 23.30 WIB terhitung hari itu, bukan hari berikutnya.
-- Rincian per obat menjumlahkan jumlah terjual dengan benar.
+**Laporan (F-11; tiket #12, `tests/laporan.test.ts`)**
+- Total di laporan sama dengan penjumlahan manual data uji (ukuran M-04 di PRD): kemarin dibandingkan tepat; hari ini dibandingkan bila tabel tidak berubah selama pemanggilan (file tes lain berjalan bersamaan).
+- Penjualan pukul 23.30 WIB terhitung hari itu, bukan hari berikutnya; rentang kemarin–hari ini terpisah tepat per tanggal WIB (penjumlahan manual memakai batas `+07:00`).
+- Penjualan Dibatalkan tidak dihitung (tes membatalkan satu Penjualannya sendiri lebih dulu).
+- Rincian per obat menjumlahkan jumlah terjual dan subtotal dengan benar, urut pendapatan terbesar, dan tetap menulis nama obat yang diarsipkan.
+- Periode tanpa Penjualan mengembalikan 0 dan daftar kosong.
+- Ditolak dengan pesan kata per kata: `dari` > `sampai`, tanggal kosong, lebih dari 366 hari (tepat 366 hari diterima); Kasir dan Staf nonaktif ditolak; Pengunjung tidak bisa memanggil (kode izin).
 
 ### 5.3 Alat dan tempat menjalankan
 

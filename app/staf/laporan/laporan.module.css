@@ -1,0 +1,305 @@
+/* Laporan (tiket #12). Di layar: lembar kertas etiket dengan dua kotak angka
+   dan dua tabel. Saat dicetak: kertas A4 hitam-putih, menu dan formulir
+   periode disembunyikan (SPEC 4.9). Halaman cetaknya bernama "laporan",
+   supaya ukuran 58 mm milik Struk tidak ikut terpakai (lihat struk.module.css). */
+
+.tersembunyi {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.keterangan {
+  margin: 0.35rem 0 0;
+  color: var(--tinta-lembut);
+  font-size: 0.88rem;
+}
+
+.gagal {
+  max-width: 48rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--tinta);
+  border-left: 8px solid var(--habis);
+  border-radius: 3px;
+  background: var(--etiket-habis);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+   Pilihan periode
+   --------------------------------------------------------------------------- */
+
+.pilihPeriode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.25rem;
+  max-width: 56rem;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: var(--etiket);
+}
+
+.jenisPeriode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.opsi {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opsi input {
+  accent-color: var(--hijau-apotek);
+}
+
+.rentang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.rentang label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.rentang input {
+  padding: 0.4rem 0.5rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+}
+
+.rentang .keterangan {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.tombolUtama {
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--hijau-apotek);
+  border-radius: 3px;
+  background: var(--hijau-apotek);
+  color: var(--etiket);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------------
+   Lembar Laporan
+   --------------------------------------------------------------------------- */
+
+.kertas {
+  page: laporan;
+  max-width: 56rem;
+  padding: 1.25rem 1.4rem 1.5rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 3px;
+  background: var(--etiket);
+}
+
+.kepalaLaporan {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px double var(--tinta);
+}
+
+.namaApotek {
+  margin: 0;
+  font-family: var(--huruf-judul);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hijau-apotek);
+}
+
+.judulLaporan {
+  margin: 0.15rem 0 0;
+  font-family: var(--huruf-judul);
+  font-size: 1.5rem;
+}
+
+.periode {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.dicetak {
+  margin: 0.15rem 0 0;
+  color: var(--tinta-lembut);
+  font-size: 0.85rem;
+}
+
+.kosong {
+  padding: 1.25rem;
+  border: 1.5px dashed var(--garis);
+  border-radius: 3px;
+  color: var(--tinta-lembut);
+}
+
+.kosong p {
+  margin: 0;
+}
+
+.angka {
+  display: grid;
+  gap: 0.9rem;
+}
+
+@media (min-width: 30rem) {
+  .angka {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 34rem;
+  }
+}
+
+.kotakAngka {
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--tinta);
+  border-left: 8px solid var(--hijau-apotek);
+  border-radius: 3px;
+}
+
+.labelAngka {
+  margin: 0;
+  font-family: var(--huruf-judul);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-lembut);
+}
+
+.nilaiAngka {
+  margin: 0.2rem 0 0;
+  font-family: var(--huruf-angka);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bagian {
+  margin-top: 1.5rem;
+  break-inside: auto;
+}
+
+.judulBagian {
+  margin: 0 0 0.5rem;
+  font-family: var(--huruf-judul);
+  font-size: 1.1rem;
+}
+
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabel th,
+.tabel td {
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabel thead th {
+  border-bottom: 1.5px solid var(--tinta);
+  font-family: var(--huruf-judul);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tabel tbody tr + tr td {
+  border-top: 1px dashed var(--garis);
+}
+
+.tabel tfoot th,
+.tabel tfoot td {
+  border-top: 1.5px solid var(--tinta);
+  font-weight: 700;
+}
+
+/* Kepala tabel diulang di setiap halaman kertas bila tabelnya panjang. */
+.tabel thead {
+  display: table-header-group;
+}
+
+.tabel tr {
+  break-inside: avoid;
+}
+
+.kanan {
+  text-align: right !important;
+}
+
+.monospace {
+  font-family: var(--huruf-angka);
+  white-space: nowrap;
+}
+
+.aksiCetak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.aksiCetak .keterangan {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Cetak A4
+   --------------------------------------------------------------------------- */
+
+@page laporan {
+  size: A4 portrait;
+  margin: 15mm 15mm 18mm;
+}
+
+@media print {
+  .layarSaja {
+    display: none !important;
+  }
+
+  .kertas {
+    max-width: none;
+    padding: 0;
+    border: none;
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+  }
+
+  .kotakAngka {
+    border-left-width: 4px;
+  }
+
+  .nilaiAngka {
+    font-size: 16pt;
+  }
+}
