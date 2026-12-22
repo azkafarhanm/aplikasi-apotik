@@ -1,6 +1,7 @@
 // Tampilan Ringkasan: hanya menampilkan data yang sudah dihitung database
 // (#11). Dipisah dari page.tsx supaya tata letaknya bisa dicoba sendiri tanpa
 // login, dan supaya pengambilan data dan tampilan tidak bercampur.
+import Link from "next/link";
 import { tulisRupiah } from "@/lib/katalog";
 import { tulisTanggalWib } from "@/lib/penjualan";
 import {
@@ -90,7 +91,9 @@ function Panel({
         <ul className={styles.baris}>
           {isi.map((obat) => (
             <li key={obat.id} className={tandai(obat) ? styles.perluPerhatian : undefined}>
-              <span className={styles.namaObat}>{obat.nama}</span>
+              <Link href={`/staf/obat/${obat.id}`} className={styles.namaObat}>
+                {obat.nama}
+              </Link>
               <span className={styles.kanan}>{tulisKanan(obat)}</span>
               <span className={styles.tanggalObat}>{tulisTanggalSingkat(obat.tanggal_kedaluwarsa)}</span>
             </li>

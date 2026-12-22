@@ -123,6 +123,12 @@
 .namaObat {
   font-weight: 600;
   overflow-wrap: anywhere;
+  color: inherit;
+}
+
+/* Nama obat membuka halaman Ubah obat (#9), supaya stok bisa langsung ditambah. */
+a.namaObat:hover {
+  color: var(--hijau-apotek);
 }
 
 .kanan {
