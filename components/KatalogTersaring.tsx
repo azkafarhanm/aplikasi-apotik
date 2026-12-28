@@ -8,6 +8,7 @@
 import { useId, useMemo, useState } from "react";
 import { KartuEtiket } from "@/components/KartuEtiket";
 import { apotek, tautanWhatsApp } from "@/lib/apotek";
+import { namaCocok } from "@/lib/cari";
 import { tulisanKeluhan, type ObatKatalog } from "@/lib/katalog";
 import styles from "./KatalogTersaring.module.css";
 
@@ -32,7 +33,7 @@ export function KatalogTersaring({ daftar }: { daftar: ObatKatalog[] }) {
     () =>
       daftar.filter(
         (obat) =>
-          (kataKunci === "" || obat.nama.toLowerCase().includes(kataKunci)) &&
+          namaCocok(obat.nama, kataKunci) &&
           (!tanpaResep || obat.golongan !== "keras"),
       ),
     [daftar, kataKunci, tanpaResep],

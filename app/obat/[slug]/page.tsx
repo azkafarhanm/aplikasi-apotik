@@ -9,7 +9,7 @@
 // dan tidak memuat stok, harga acuan, maupun tanggal kedaluwarsa. Jadi obat
 // yang diarsipkan Admin otomatis ikut menghilang dari sini.
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { connection } from "next/server";
 import { PapanNama } from "@/components/PapanNama";
 import { TandaGolongan } from "@/components/TandaGolongan";
@@ -168,7 +168,11 @@ async function IsiDetail({ params }: PageProps<"/obat/[slug]">) {
 }
 
 /** Satu obat dari tampilan `katalog`, atau null bila slug tidak ada / obat diarsipkan. */
-async function ambilObat(slug: string): Promise<ObatKatalog | null> {
+// cache(): generateMetadata (judul tab) dan isi halaman sama-sama butuh data
+// obat ini. Tanpa cache(), satu kali buka halaman = dua kali bertanya ke
+// database untuk obat yang sama. Dengan cache(), jawaban pertama dipakai ulang
+// selama satu permintaan itu saja (temuan Sesi 13, #14).
+const ambilObat = cache(async (slug: string): Promise<ObatKatalog | null> => {
   const supabase = await buatSupabaseServer();
   const { data, error } = await supabase.from("katalog").select("*").eq("slug", slug).maybeSingle();
 
@@ -176,4 +180,4 @@ async function ambilObat(slug: string): Promise<ObatKatalog | null> {
     throw new Error(`Gagal membaca obat ${slug}: ${error.message}`);
   }
   return (data as ObatKatalog | null) ?? null;
-}
+});

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { TandaGolongan } from "@/components/TandaGolongan";
+import { namaCocok } from "@/lib/cari";
 import { tulisanGolongan, tulisanStatusStok, tulisRupiah, tulisSatuan } from "@/lib/katalog";
 import {
   bisaDijual,
@@ -52,8 +53,8 @@ export function LayarJual({ daftarObat }: { daftarObat: ObatJual[] }) {
   }));
 
   const hasilCari = useMemo(() => {
-    const kata = cari.trim().toLowerCase();
-    return kata ? daftarObat.filter((o) => o.nama.toLowerCase().includes(kata)) : daftarObat;
+    const kata = cari.trim();
+    return kata ? daftarObat.filter((o) => namaCocok(o.nama, kata)) : daftarObat;
   }, [cari, daftarObat]);
 
   const total = barisKeranjang.reduce((jumlah, b) => jumlah + b.jumlah * b.obat.harga_jual, 0);
